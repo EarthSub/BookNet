@@ -1,0 +1,46 @@
+:root {
+    --booknet-primary: #3b4cca;
+    --booknet-accent: #7b5ea7;
+}
+
+body { background-color: #f6f7fb; }
+
+.navbar-brand { letter-spacing: .5px; }
+
+.hero {
+    background: linear-gradient(135deg, var(--booknet-primary), var(--booknet-accent));
+    color: #fff;
+}
+
+.card { border: 0; border-radius: .75rem; }
+
+.avatar-initials {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    margin-right: .35rem;
+    border-radius: 50%;
+    background: var(--booknet-accent);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.avatar-lg { width: 140px; height: 140px; object-fit: cover; }
+
+.avatar-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 140px;
+    height: 140px;
+    background: var(--booknet-accent);
+    color: #fff;
+    font-size: 3rem;
+    font-weight: 700;
+}
+
+.footer a { text-decoration: none; }
+.footer a:hover { text-decoration: underline; }

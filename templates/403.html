@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Access denied{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <div class="display-1">&#128274;</div>
+    <h1 class="display-4 fw-bold">403</h1>
+    <p class="lead">You do not have permission to view or change this page.</p>
+    <a class="btn btn-primary" href="{% url 'core:home' %}">Back to the home page</a>
+</div>
+{% endblock %}

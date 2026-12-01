@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card border-danger shadow-sm"><div class="card-body p-4">
+            <h1 class="h3 text-danger mb-3">Delete your account</h1>
+            <p>This permanently removes your account, profile and everything you created on BookNet.</p>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% include 'partials/_form.html' %}
+                <button type="submit" class="btn btn-danger">Delete my account</button>
+                <a class="btn btn-outline-secondary" href="{% url 'accounts:profile-me' %}">Cancel</a>
+            </form>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

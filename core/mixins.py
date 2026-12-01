@@ -1,0 +1,39 @@
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+
+
+class PageTitleMixin:
+
+    page_title = ''
+
+    def get_page_title(self):
+        return self.page_title
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = self.get_page_title()
+        return context
+
+
+class OwnerRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+
+    owner_field = 'owner'
+    moderator_permission = None
+
+    def get_owner(self, obj):
+        return getattr(obj, self.owner_field)
+
+    def get_owned_object(self):
+        if not hasattr(self, '_owned_object'):
+            self._owned_object = self.get_object()
+        return self._owned_object
+
+    def test_func(self):
+        user = self.request.user
+        if self.get_owner(self.get_owned_object()) == user:
+            return True
+        return bool(self.moderator_permission and user.has_perm(self.moderator_permission))
+
+    def get_object(self, queryset=None):
+        if hasattr(self, '_owned_object'):
+            return self._owned_object
+        return super().get_object(queryset)

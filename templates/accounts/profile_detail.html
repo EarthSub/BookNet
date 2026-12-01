@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center"><div class="card-body p-4">
+            {% if profile_user.profile.avatar %}
+                <img src="{{ profile_user.profile.avatar.url }}" alt="Avatar of {{ profile_user.username }}" class="rounded-circle mb-3 avatar-lg">
+            {% else %}
+                <div class="avatar-placeholder rounded-circle mb-3 mx-auto">{{ profile_user.display_name|initials }}</div>
+            {% endif %}
+            <h1 class="h4 mb-1">{{ profile_user.display_name }}</h1>
+            <p class="text-muted mb-2">@{{ profile_user.username }}</p>
+            {% for group in profile_user.groups.all %}
+                <span class="badge text-bg-secondary">{{ group.name }}</span>
+            {% endfor %}
+            {% if is_owner %}
+                <div class="d-grid gap-2 mt-4">
+                    <a class="btn btn-primary" href="{% url 'accounts:profile-edit' %}">Edit profile</a>
+                    <a class="btn btn-outline-secondary" href="{% url 'accounts:password-change' %}">Change password</a>
+                    <a class="btn btn-outline-danger" href="{% url 'accounts:delete-account' %}">Delete account</a>
+                </div>
+            {% endif %}
+        </div></div>
+    </div>
+    <div class="col-md-8">
+        <div class="card shadow-sm"><div class="card-body p-4">
+            <h2 class="h5">About</h2>
+            <p>{{ profile_user.profile.bio|default:"No bio yet."|linebreaksbr }}</p>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">City</dt>
+                <dd class="col-sm-8">{{ profile_user.profile.city|default:"-" }}</dd>
+                <dt class="col-sm-4">Favourite genre</dt>
+                <dd class="col-sm-8">{{ profile_user.profile.favorite_genre|default:"-" }}</dd>
+                <dt class="col-sm-4">Age</dt>
+                <dd class="col-sm-8">{{ profile_user.profile.age|default:"-" }}</dd>
+                <dt class="col-sm-4">Member since</dt>
+                <dd class="col-sm-8">{{ profile_user.date_joined|date:"F j, Y" }} ({{ profile_user.date_joined|timesince }} ago)</dd>
+            </dl>
+        </div></div>
+    </div>
+</div>
+{% endblock %}
