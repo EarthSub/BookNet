@@ -14,7 +14,15 @@
                 <li class="nav-item">
                     <a class="nav-link {% nav_active 'core:about' %}" href="{% url 'core:about' %}">About</a>
                 </li>
-                {# Catalog, clubs, reviews and reading list links are added with their apps. #}
+                <li class="nav-item">
+                    <a class="nav-link {% nav_active 'catalog:book-list' 'catalog:book-detail' 'catalog:book-create' 'catalog:book-update' 'catalog:book-delete' %}" href="{% url 'catalog:book-list' %}">Books</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% nav_active 'catalog:author-list' 'catalog:author-detail' 'catalog:author-create' 'catalog:author-update' 'catalog:author-delete' %}" href="{% url 'catalog:author-list' %}">Authors</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% nav_active 'catalog:genre-list' 'catalog:genre-create' 'catalog:genre-update' 'catalog:genre-delete' %}" href="{% url 'catalog:genre-list' %}">Genres</a>
+                </li>
             </ul>
             <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
                 {% if user.is_authenticated %}

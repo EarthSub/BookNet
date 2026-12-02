@@ -1,0 +1,14 @@
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card border-danger shadow-sm"><div class="card-body p-4">
+            <h1 class="h3 text-danger mb-3">{{ heading }}</h1>
+            <p>{{ warning }}</p>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% include 'partials/_form.html' %}
+                <button type="submit" class="btn btn-danger">Yes, delete</button>
+                <a class="btn btn-outline-secondary" href="{{ cancel_url }}">Cancel</a>
+            </form>
+        </div></div>
+    </div>
+</div>

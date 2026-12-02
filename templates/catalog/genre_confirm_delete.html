@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% url 'catalog:genre-list' as cancel_url %}
+{% include 'partials/_confirm_delete.html' with heading='Delete this genre?' warning='The genre will be removed from every book that uses it. This cannot be undone.' %}
+{% endblock %}

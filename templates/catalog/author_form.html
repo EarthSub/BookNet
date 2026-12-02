@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% if object %}
+    {% url 'catalog:author-detail' object.pk as cancel_url %}
+    {% include 'partials/_form_page.html' with heading='Edit author' submit_label='Save changes' %}
+{% else %}
+    {% url 'catalog:author-list' as cancel_url %}
+    {% include 'partials/_form_page.html' with heading='Add an author' submit_label='Add author' %}
+{% endif %}
+{% endblock %}

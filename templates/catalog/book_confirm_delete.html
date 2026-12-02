@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% url 'catalog:book-detail' object.pk as cancel_url %}
+{% include 'partials/_confirm_delete.html' with heading='Delete this book?' warning='This permanently removes the book from the catalog. This cannot be undone.' %}
+{% endblock %}

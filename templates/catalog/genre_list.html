@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h2 mb-0">Genres</h1>
+    {% if perms.catalog.add_genre %}
+        <a class="btn btn-primary" href="{% url 'catalog:genre-create' %}">Add a genre</a>
+    {% endif %}
+</div>
+
+{% if genres %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for genre in genres %}
+            <div class="col">
+                <div class="card h-100 shadow-sm"><div class="card-body">
+                    <h2 class="h5"><a class="text-decoration-none" href="{{ genre.get_absolute_url }}">{{ genre.name }}</a></h2>
+                    <p class="text-muted small">{{ genre.description|default:"No description yet."|truncatewords:20 }}</p>
+                    <span class="badge text-bg-secondary">{{ genre.book_count }} book{{ genre.book_count|pluralize }}</span>
+                    {% if perms.catalog.change_genre or perms.catalog.delete_genre %}
+                        <div class="mt-3 d-flex gap-2">
+                            {% if perms.catalog.change_genre %}
+                                <a class="btn btn-sm btn-outline-primary" href="{% url 'catalog:genre-update' genre.pk %}">Edit</a>
+                            {% endif %}
+                            {% if perms.catalog.delete_genre %}
+                                <a class="btn btn-sm btn-outline-danger" href="{% url 'catalog:genre-delete' genre.pk %}">Delete</a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div></div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">No genres have been added yet.</div>
+{% endif %}
+{% endblock %}

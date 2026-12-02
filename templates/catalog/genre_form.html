@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% url 'catalog:genre-list' as cancel_url %}
+{% if object %}
+    {% include 'partials/_form_page.html' with heading='Edit genre' submit_label='Save changes' %}
+{% else %}
+    {% include 'partials/_form_page.html' with heading='Add a genre' submit_label='Add genre' %}
+{% endif %}
+{% endblock %}

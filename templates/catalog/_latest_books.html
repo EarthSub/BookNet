@@ -1,0 +1,9 @@
+{% if books %}
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+    {% for book in books %}
+        <div class="col">{% include 'partials/_book_card.html' with book=book %}</div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">No books have been added yet.</p>
+{% endif %}

@@ -1,0 +1,22 @@
+{% load catalog_tags %}
+<div class="card h-100 shadow-sm book-card">
+    <a href="{{ book.get_absolute_url }}">
+        {% if book.cover %}
+            <img src="{{ book.cover.url }}" alt="Cover of {{ book.title }}" class="book-cover">
+        {% else %}
+            <div class="book-cover book-cover-placeholder" aria-hidden="true">&#128216;</div>
+        {% endif %}
+    </a>
+    <div class="card-body d-flex flex-column">
+        <h2 class="h6 card-title mb-1"><a class="text-decoration-none" href="{{ book.get_absolute_url }}">{{ book.title }}</a></h2>
+        <p class="small text-muted mb-2">{{ book.author_names|default:"Unknown author" }}</p>
+        <div class="mt-auto">
+            {% if book.has_ratings %}
+                {% star_rating book.average_rating %}
+                <span class="small text-muted">({{ book.ratings_count }} rating{{ book.ratings_count|pluralize }})</span>
+            {% else %}
+                <span class="small text-muted">No ratings yet</span>
+            {% endif %}
+        </div>
+    </div>
+</div>

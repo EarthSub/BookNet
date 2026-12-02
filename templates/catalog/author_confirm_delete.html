@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% url 'catalog:author-detail' object.pk as cancel_url %}
+{% include 'partials/_confirm_delete.html' with heading='Delete this author?' warning='The author will be removed. Books by this author stay in the catalog. This cannot be undone.' %}
+{% endblock %}

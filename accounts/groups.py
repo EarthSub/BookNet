@@ -18,7 +18,6 @@ MEMBER_PERMISSIONS = [
     'clubs.add_vote',
 ]
 
-# Moderators keep the community clean: they edit and delete other people's content.
 MODERATOR_PERMISSIONS = MEMBER_PERMISSIONS + [
     'accounts.view_appuser',
     'accounts.change_profile',
@@ -30,7 +29,6 @@ MODERATOR_PERMISSIONS = MEMBER_PERMISSIONS + [
     'clubs.delete_meeting',
 ]
 
-# Librarians curate the catalogue.
 LIBRARIAN_PERMISSIONS = MEMBER_PERMISSIONS + [
     'catalog.change_book',
     'catalog.delete_book',
@@ -49,7 +47,6 @@ GROUP_PERMISSIONS = {
 
 
 def sync_groups(**kwargs):
-    """Create the groups and attach every permission that currently exists."""
     for group_name, permission_names in GROUP_PERMISSIONS.items():
         group, _ = Group.objects.get_or_create(name=group_name)
         permissions = []

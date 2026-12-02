@@ -26,3 +26,7 @@ class BootstrapFormMixin:
             field = self.fields.get(name)
             if field is not None and 'is-invalid' not in field.widget.attrs.get('class', ''):
                 field.widget.attrs['class'] = f"{field.widget.attrs.get('class', '')} is-invalid".strip()
+
+
+class DeleteConfirmationForm(BootstrapFormMixin, forms.Form):
+    object_name = forms.CharField(label='You are about to delete', disabled=True, required=False)

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% if object %}
+    {% url 'catalog:book-detail' object.pk as cancel_url %}
+    {% include 'partials/_form_page.html' with heading='Edit book' submit_label='Save changes' %}
+{% else %}
+    {% url 'catalog:book-list' as cancel_url %}
+    {% include 'partials/_form_page.html' with heading='Add a book' submit_label='Add book' %}
+{% endif %}
+{% endblock %}

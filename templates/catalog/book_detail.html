@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load catalog_tags humanize %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-4 col-lg-3">
+        {% if book.cover %}
+            <img src="{{ book.cover.url }}" alt="Cover of {{ book.title }}" class="img-fluid rounded-3 shadow-sm w-100">
+        {% else %}
+            <div class="book-cover book-cover-placeholder rounded-3 shadow-sm" aria-hidden="true">&#128216;</div>
+        {% endif %}
+    </div>
+    <div class="col-md-8 col-lg-9">
+        <h1 class="h2 mb-1">{{ book.title }}</h1>
+        <p class="lead mb-2">
+            by
+            {% for author in book.authors.all %}
+                <a href="{{ author.get_absolute_url }}">{{ author.name }}</a>{% if not forloop.last %}, {% endif %}
+            {% empty %}
+                Unknown author
+            {% endfor %}
+        </p>
+        <p class="mb-3">
+            {% for genre in book.genres.all %}
+                <a class="badge text-bg-secondary text-decoration-none" href="{{ genre.get_absolute_url }}">{{ genre.name }}</a>
+            {% endfor %}
+        </p>
+        <p class="mb-3">
+            {% if book.has_ratings %}
+                {% star_rating book.average_rating %}
+                <strong>{{ book.average_rating|floatformat:1 }}</strong>
+                <span class="text-muted">({{ book.ratings_count }} rating{{ book.ratings_count|pluralize }})</span>
+            {% else %}
+                <span class="text-muted">No ratings yet</span>
+            {% endif %}
+        </p>
+        <dl class="row">
+            <dt class="col-sm-4 col-lg-3">Published</dt>
+            <dd class="col-sm-8 col-lg-9">{{ book.publication_year|default:"-" }}</dd>
+            <dt class="col-sm-4 col-lg-3">Pages</dt>
+            <dd class="col-sm-8 col-lg-9">
+                {% if book.pages %}{{ book.pages|intcomma }} (about {{ book.pages|reading_time }} to read){% else %}-{% endif %}
+            </dd>
+            <dt class="col-sm-4 col-lg-3">ISBN</dt>
+            <dd class="col-sm-8 col-lg-9">{{ book.isbn|default:"-" }}</dd>
+            <dt class="col-sm-4 col-lg-3">Added</dt>
+            <dd class="col-sm-8 col-lg-9">
+                {{ book.created_at|date:"F j, Y" }}
+                {% if book.created_by %}by <a href="{{ book.created_by.get_absolute_url }}">{{ book.created_by.username }}</a>{% endif %}
+            </dd>
+        </dl>
+        {% if book.description %}
+            <h2 class="h5">About this book</h2>
+            <p>{{ book.description|linebreaks }}</p>
+        {% endif %}
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a class="btn btn-outline-secondary" href="{% url 'catalog:book-list' %}">Back to catalog</a>
+            {% if can_edit %}
+                <a class="btn btn-primary" href="{% url 'catalog:book-update' book.pk %}">Edit</a>
+            {% endif %}
+            {% if can_delete %}
+                <a class="btn btn-outline-danger" href="{% url 'catalog:book-delete' book.pk %}">Delete</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if related_books %}
+<section class="mt-5">
+    <h2 class="h4 mb-3">More by the same authors</h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+        {% for related in related_books %}
+            <div class="col">{% include 'partials/_book_card.html' with book=related %}</div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

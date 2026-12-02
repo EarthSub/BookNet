@@ -1,4 +1,7 @@
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+
+from core.forms import DeleteConfirmationForm
 
 
 class PageTitleMixin:
@@ -37,3 +40,20 @@ class OwnerRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
         if hasattr(self, '_owned_object'):
             return self._owned_object
         return super().get_object(queryset)
+
+
+class ConfirmDeleteMixin:
+
+    form_class = DeleteConfirmationForm
+    success_message = ''
+
+    def get_initial(self):
+        initial = super().get_initial()
+        initial['object_name'] = str(self.object)
+        return initial
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        if self.success_message:
+            messages.success(self.request, self.success_message)
+        return response

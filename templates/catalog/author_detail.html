@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-4 col-lg-3 text-center">
+        {% if author.photo %}
+            <img src="{{ author.photo.url }}" alt="Photo of {{ author.name }}" class="img-fluid rounded-3 shadow-sm">
+        {% else %}
+            <div class="avatar-placeholder rounded-circle mx-auto">{{ author.name|slice:":1" }}</div>
+        {% endif %}
+    </div>
+    <div class="col-md-8 col-lg-9">
+        <h1 class="h2">{{ author.name }}</h1>
+        {% if author.birth_date %}
+            <p class="text-muted">Born {{ author.birth_date|date:"F j, Y" }}</p>
+        {% endif %}
+        <p>{{ author.biography|default:"No biography yet."|linebreaks }}</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary" href="{% url 'catalog:author-list' %}">All authors</a>
+            {% if perms.catalog.change_author %}
+                <a class="btn btn-primary" href="{% url 'catalog:author-update' author.pk %}">Edit</a>
+            {% endif %}
+            {% if perms.catalog.delete_author %}
+                <a class="btn btn-outline-danger" href="{% url 'catalog:author-delete' author.pk %}">Delete</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<section class="mt-5">
+    <h2 class="h4 mb-3">Books by {{ author.name }}</h2>
+    {% if books %}
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+            {% for book in books %}
+                <div class="col">{% include 'partials/_book_card.html' with book=book %}</div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted">No books by this author yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -9,6 +9,9 @@
                 <ul class="list-inline small mb-1">
                     <li class="list-inline-item"><a class="link-light" href="{% url 'core:home' %}">Home</a></li>
                     <li class="list-inline-item"><a class="link-light" href="{% url 'core:about' %}">About</a></li>
+                    <li class="list-inline-item"><a class="link-light" href="{% url 'catalog:book-list' %}">Books</a></li>
+                    <li class="list-inline-item"><a class="link-light" href="{% url 'catalog:author-list' %}">Authors</a></li>
+                    <li class="list-inline-item"><a class="link-light" href="{% url 'catalog:genre-list' %}">Genres</a></li>
                     {% if user.is_authenticated %}
                         <li class="list-inline-item"><a class="link-light" href="{% url 'accounts:profile-me' %}">My profile</a></li>
                     {% else %}

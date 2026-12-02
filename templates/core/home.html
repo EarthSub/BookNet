@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load catalog_tags %}
 
 {% block content %}
 <section class="hero rounded-4 p-5 mb-4 text-center text-md-start">
@@ -6,11 +7,11 @@
         <div class="col-md-8">
             <h1 class="display-5 fw-bold">Read together with BookNet</h1>
             <p class="lead mb-4">Discover books, share honest reviews, track what you read and join reading clubs that vote for the next book.</p>
+            <a class="btn btn-light btn-lg me-2" href="{% url 'catalog:book-list' %}">Browse the catalog</a>
             {% if user.is_authenticated %}
-                <a class="btn btn-light btn-lg" href="{% url 'accounts:profile-me' %}">Go to my profile</a>
+                <a class="btn btn-outline-light btn-lg" href="{% url 'accounts:profile-me' %}">Go to my profile</a>
             {% else %}
-                <a class="btn btn-light btn-lg me-2" href="{% url 'accounts:register' %}">Join for free</a>
-                <a class="btn btn-outline-light btn-lg" href="{% url 'accounts:login' %}">Log in</a>
+                <a class="btn btn-outline-light btn-lg" href="{% url 'accounts:register' %}">Join for free</a>
             {% endif %}
         </div>
         <div class="col-md-4 d-none d-md-block text-center display-1">&#128218;</div>
@@ -36,6 +37,14 @@
             <p class="card-text text-muted">Create or join reading clubs and vote for your next book.</p>
         </div></div>
     </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Recently added books</h2>
+        <a href="{% url 'catalog:book-list' %}">View all</a>
+    </div>
+    {% latest_books 4 %}
 </section>
 
 <p class="text-center text-muted">{{ member_count }} reader{{ member_count|pluralize }} {{ member_count|pluralize:"has,have" }} joined BookNet so far.</p>
