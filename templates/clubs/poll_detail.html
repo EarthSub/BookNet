@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load club_tags %}
+
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ club.get_absolute_url }}">{{ club.name }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Poll</li>
+</ol></nav>
+
+<div class="row justify-content-center"><div class="col-lg-8">
+<div class="card shadow-sm"><div class="card-body p-4">
+    <h1 class="h3">{{ poll.question }}</h1>
+    <p class="text-muted">
+        {% if poll.is_open %}
+            <span class="badge text-bg-success">Open</span> Closes {{ poll.closes_at|date:"j M Y, H:i" }} UTC (in {{ poll.closes_at|timeuntil }})
+        {% else %}
+            <span class="badge text-bg-secondary">Closed</span> Voting ended {{ poll.closes_at|date:"j M Y, H:i" }} UTC
+        {% endif %}
+    </p>
+
+    {% if winner %}
+        <div class="alert alert-success">
+            <strong>Winner:</strong> <a href="{{ winner.book.get_absolute_url }}">{{ winner.book.title }}</a>
+            with {{ winner.vote_count }} vote{{ winner.vote_count|pluralize }}.
+        </div>
+    {% endif %}
+
+    {% if can_vote %}
+        <form method="post" action="{% url 'clubs:poll-vote' poll.pk %}" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            {% for error in form.option.errors %}<div class="invalid-feedback d-block mb-2">{{ error }}</div>{% endfor %}
+            <div class="list-group mb-3">
+                {% for radio in form.option %}
+                    <label class="list-group-item d-flex align-items-center gap-2" for="{{ radio.id_for_label }}">
+                        {{ radio.tag }}
+                        <span>{{ radio.choice_label }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary">{% if my_vote %}Change my vote{% else %}Vote{% endif %}</button>
+        </form>
+    {% elif poll.is_open %}
+        <div class="alert alert-info">Only club members can vote.</div>
+    {% endif %}
+
+    {% if show_results %}
+        <h2 class="h5 mt-4">Results <span class="text-muted fs-6">({{ total_votes }} vote{{ total_votes|pluralize }})</span></h2>
+        {% for option in results %}
+            <div class="mb-3">
+                <div class="d-flex justify-content-between">
+                    <span>{{ option.book.title }}{% if my_vote and my_vote.option_id == option.pk %} <span class="badge text-bg-primary">Your vote</span>{% endif %}</span>
+                    <span class="text-muted">{{ option.vote_count }} &middot; {{ option.vote_count|percent_of:total_votes }}%</span>
+                </div>
+                <div class="progress poll-bar" role="progressbar" aria-label="{{ option.book.title }}" aria-valuenow="{{ option.vote_count|percent_of:total_votes }}" aria-valuemin="0" aria-valuemax="100">
+                    <div class="progress-bar" style="width: {{ option.vote_count|percent_of:total_votes }}%"></div>
+                </div>
+            </div>
+        {% endfor %}
+    {% elif can_vote %}
+        <p class="text-muted small mt-3">Results are shown after you vote.</p>
+    {% endif %}
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        <a class="btn btn-outline-secondary" href="{{ club.get_absolute_url }}">Back to club</a>
+        {% if can_manage and poll.is_open %}
+            <form method="post" action="{% url 'clubs:poll-close' poll.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-primary">Close poll now</button>
+            </form>
+        {% endif %}
+        {% if can_delete %}
+            <a class="btn btn-outline-danger" href="{% url 'clubs:poll-delete' poll.pk %}">Delete</a>
+        {% endif %}
+    </div>
+</div></div>
+</div></div>
+{% endblock %}

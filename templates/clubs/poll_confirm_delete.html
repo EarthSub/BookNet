@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% url 'clubs:poll-detail' object.pk as cancel_url %}
+{% include 'partials/_confirm_delete.html' with heading='Delete this poll?' warning='The poll and all the votes in it will be removed. This cannot be undone.' %}
+{% endblock %}

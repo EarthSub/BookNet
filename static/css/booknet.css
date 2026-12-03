@@ -258,3 +258,32 @@ h1, h2, h3, h4, h5, h6,
 .book-card .card-title a:hover { color: var(--booknet-primary); }
 
 .star-rating { color: var(--booknet-accent); letter-spacing: 1px; }
+
+.club-avatar {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    border-radius: .75rem;
+    object-fit: cover;
+}
+
+.club-avatar-lg { width: 96px; height: 96px; border-radius: 1rem; }
+
+.club-avatar-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--booknet-walnut-light);
+    color: var(--booknet-accent);
+    font-family: Georgia, serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.club-avatar-lg.club-avatar-placeholder { font-size: 2.6rem; }
+
+.club-card { transition: transform .15s ease, box-shadow .15s ease; }
+.club-card:hover { transform: translateY(-3px); box-shadow: 0 .6rem 1.1rem rgba(59, 42, 32, .18) !important; }
+
+.poll-bar { height: .7rem; background-color: #eadfcb; }
+.poll-bar .progress-bar { background-color: var(--booknet-primary); }

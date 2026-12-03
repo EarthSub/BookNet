@@ -1,0 +1,9 @@
+{% if clubs %}
+<div class="row row-cols-1 row-cols-md-3 g-3 g-md-4">
+    {% for club in clubs %}
+        <div class="col">{% include 'partials/_club_card.html' with club=club %}</div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">No public clubs yet. Be the first to start one!</p>
+{% endif %}

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% url 'clubs:club-detail' object.pk as cancel_url %}
+{% include 'partials/_confirm_delete.html' with heading='Delete this club?' warning='The club, its meetings, polls and memberships will be removed for everyone. This cannot be undone.' %}
+{% endblock %}

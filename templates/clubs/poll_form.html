@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% url 'clubs:club-detail' club.pk as cancel_url %}
+{% include 'partials/_form_page.html' with heading='Start a poll' submit_label='Open the poll' %}
+{% endblock %}

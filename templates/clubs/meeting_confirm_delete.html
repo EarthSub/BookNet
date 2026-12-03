@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% url 'clubs:meeting-detail' object.pk as cancel_url %}
+{% include 'partials/_confirm_delete.html' with heading='Delete this meeting?' warning='The meeting will be removed from the club calendar. This cannot be undone.' %}
+{% endblock %}

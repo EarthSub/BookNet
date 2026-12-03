@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ club.get_absolute_url }}">{{ club.name }}</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'clubs:meeting-list' club.pk %}">Meetings</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ meeting.title }}</li>
+</ol></nav>
+
+<div class="card shadow-sm"><div class="card-body p-4">
+    <h1 class="h2">{{ meeting.title }}</h1>
+    <p class="lead text-muted">{{ meeting.starts_at|date:"l, j F Y, H:i" }} UTC
+        {% if meeting.is_upcoming %}<span class="badge text-bg-success">in {{ meeting.starts_at|timeuntil }}</span>{% else %}<span class="badge text-bg-secondary">Finished</span>{% endif %}
+    </p>
+    <dl class="row">
+        <dt class="col-sm-3">Club</dt>
+        <dd class="col-sm-9"><a href="{{ club.get_absolute_url }}">{{ club.name }}</a></dd>
+        {% if meeting.book %}
+            <dt class="col-sm-3">Book</dt>
+            <dd class="col-sm-9"><a href="{{ meeting.book.get_absolute_url }}">{{ meeting.book.title }}</a></dd>
+        {% endif %}
+        {% if meeting.location %}
+            <dt class="col-sm-3">Location</dt>
+            <dd class="col-sm-9">{{ meeting.location }}</dd>
+        {% endif %}
+        {% if meeting.online_link %}
+            <dt class="col-sm-3">Online</dt>
+            <dd class="col-sm-9"><a href="{{ meeting.online_link }}" rel="noopener noreferrer" target="_blank">Join the call</a></dd>
+        {% endif %}
+        {% if meeting.created_by %}
+            <dt class="col-sm-3">Organised by</dt>
+            <dd class="col-sm-9"><a href="{{ meeting.created_by.get_absolute_url }}">{{ meeting.created_by.username }}</a></dd>
+        {% endif %}
+    </dl>
+    {% if meeting.description %}
+        <h2 class="h5">Agenda</h2>
+        <p>{{ meeting.description|linebreaks }}</p>
+    {% endif %}
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        <a class="btn btn-outline-secondary" href="{% url 'clubs:meeting-list' club.pk %}">All meetings</a>
+        {% if can_edit %}<a class="btn btn-primary" href="{% url 'clubs:meeting-update' meeting.pk %}">Edit</a>{% endif %}
+        {% if can_delete %}<a class="btn btn-outline-danger" href="{% url 'clubs:meeting-delete' meeting.pk %}">Delete</a>{% endif %}
+    </div>
+</div></div>
+{% endblock %}

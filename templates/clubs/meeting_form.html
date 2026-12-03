@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% if object %}
+    {% url 'clubs:meeting-detail' object.pk as cancel_url %}
+    {% include 'partials/_form_page.html' with heading='Edit meeting' submit_label='Save changes' %}
+{% else %}
+    {% url 'clubs:club-detail' club.pk as cancel_url %}
+    {% include 'partials/_form_page.html' with heading='Schedule a meeting' submit_label='Schedule meeting' %}
+{% endif %}
+{% endblock %}

@@ -27,6 +27,8 @@ MODERATOR_PERMISSIONS = MEMBER_PERMISSIONS + [
     'clubs.delete_club',
     'clubs.change_meeting',
     'clubs.delete_meeting',
+    'clubs.change_bookpoll',
+    'clubs.delete_bookpoll',
 ]
 
 LIBRARIAN_PERMISSIONS = MEMBER_PERMISSIONS + [

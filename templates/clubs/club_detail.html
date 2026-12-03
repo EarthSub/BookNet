@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% load club_tags %}
+
+{% block content %}
+<div class="card shadow-sm mb-4"><div class="card-body p-4">
+    <div class="row g-4 align-items-center">
+        <div class="col-md-auto">
+            {% if club.cover %}
+                <img src="{{ club.cover.url }}" alt="Cover of {{ club.name }}" class="club-avatar club-avatar-lg">
+            {% else %}
+                <div class="club-avatar club-avatar-lg club-avatar-placeholder" aria-hidden="true">{{ club.name|initial_letter }}</div>
+            {% endif %}
+        </div>
+        <div class="col">
+            <h1 class="h2 mb-1">{{ club.name }}</h1>
+            <p class="mb-2">
+                <span class="badge {% if club.is_private %}text-bg-secondary{% else %}text-bg-success{% endif %}">
+                    {% if club.is_private %}Private{% else %}Public{% endif %}
+                </span>
+                <span class="text-muted ms-2">
+                    {{ club.member_count }} member{{ club.member_count|pluralize }}
+                    &middot; led by <a href="{{ club.owner.get_absolute_url }}">{{ club.owner.username }}</a>
+                    &middot; created {{ club.created_at|date:"F j, Y" }}
+                </span>
+            </p>
+            <p class="mb-0">{{ club.description|default:"No description yet."|linebreaksbr }}</p>
+        </div>
+        <div class="col-md-auto">
+            <div class="d-grid gap-2">
+                {% if user.is_authenticated %}
+                    {% if membership and membership.is_active %}
+                        {% if not membership.is_owner %}
+                            <form method="post" action="{% url 'clubs:club-leave' club.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-secondary w-100">Leave club</button>
+                            </form>
+                        {% else %}
+                            <span class="badge text-bg-warning align-self-center">You own this club</span>
+                        {% endif %}
+                    {% elif membership %}
+                        <span class="badge text-bg-warning align-self-center">Request pending</span>
+                        <form method="post" action="{% url 'clubs:club-leave' club.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-secondary w-100">Cancel request</button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="{% url 'clubs:club-join' club.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary w-100">
+                                {% if club.is_private %}Request to join{% else %}Join club{% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <a class="btn btn-primary" href="{% url 'accounts:login' %}?next={{ request.path }}">Log in to join</a>
+                {% endif %}
+                {% if is_manager %}
+                    <a class="btn btn-outline-primary" href="{% url 'clubs:club-update' club.pk %}">Edit club</a>
+                {% endif %}
+                {% if can_delete %}
+                    <a class="btn btn-outline-danger" href="{% url 'clubs:club-delete' club.pk %}">Delete club</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div></div>
+
+{% if is_manager and pending_requests %}
+<div class="card border-warning shadow-sm mb-4"><div class="card-body">
+    <h2 class="h5">Join requests</h2>
+    <ul class="list-group list-group-flush">
+        {% for request_item in pending_requests %}
+            <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 bg-transparent">
+                <span><a href="{{ request_item.user.get_absolute_url }}">{{ request_item.user.username }}</a>
+                    <span class="text-muted small">asked {{ request_item.joined_at|timesince }} ago</span></span>
+                <span class="d-flex gap-2">
+                    <form method="post" action="{% url 'clubs:membership-approve' request_item.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                    </form>
+                    <form method="post" action="{% url 'clubs:membership-remove' request_item.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                    </form>
+                </span>
+            </li>
+        {% endfor %}
+    </ul>
+</div></div>
+{% endif %}
+
+{% if can_view_content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h4 mb-0">Upcoming meetings</h2>
+                <span>
+                    <a href="{% url 'clubs:meeting-list' club.pk %}">All meetings</a>
+                    {% if is_manager %}
+                        <a class="btn btn-sm btn-primary ms-2" href="{% url 'clubs:meeting-create' club.pk %}">Schedule</a>
+                    {% endif %}
+                </span>
+            </div>
+            {% for meeting in upcoming_meetings %}
+                <div class="card shadow-sm mb-2"><div class="card-body py-3">
+                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                        <div>
+                            <h3 class="h6 mb-1"><a class="text-decoration-none" href="{{ meeting.get_absolute_url }}">{{ meeting.title }}</a></h3>
+                            <p class="small text-muted mb-0">
+                                {{ meeting.starts_at|date:"D, j M Y, H:i" }} UTC
+                                {% if meeting.book %}&middot; {{ meeting.book.title }}{% endif %}
+                            </p>
+                        </div>
+                        <span class="badge text-bg-light align-self-start">in {{ meeting.starts_at|timeuntil }}</span>
+                    </div>
+                </div></div>
+            {% empty %}
+                <p class="text-muted">No meetings are scheduled yet.</p>
+            {% endfor %}
+        </section>
+
+        <section class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h4 mb-0">Open polls</h2>
+                {% if is_manager %}
+                    <a class="btn btn-sm btn-primary" href="{% url 'clubs:poll-create' club.pk %}">Start a poll</a>
+                {% endif %}
+            </div>
+            {% for poll in open_polls %}
+                <div class="card shadow-sm mb-2"><div class="card-body py-3 d-flex flex-wrap justify-content-between gap-2">
+                    <div>
+                        <h3 class="h6 mb-1"><a class="text-decoration-none" href="{{ poll.get_absolute_url }}">{{ poll.question }}</a></h3>
+                        <p class="small text-muted mb-0">Closes {{ poll.closes_at|date:"j M Y, H:i" }} UTC</p>
+                    </div>
+                    <a class="btn btn-sm btn-outline-primary align-self-center" href="{{ poll.get_absolute_url }}">Vote</a>
+                </div></div>
+            {% empty %}
+                <p class="text-muted">There are no open polls right now.</p>
+            {% endfor %}
+        </section>
+
+        <section>
+            <h2 class="h4 mb-2">Club shelf</h2>
+            {% if shelf_books %}
+                <div class="row row-cols-2 row-cols-md-3 g-3">
+                    {% for book in shelf_books %}
+                        <div class="col">{% include 'partials/_book_card.html' with book=book %}</div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted">The shelf is empty.{% if is_manager %} Add books by editing the club.{% endif %}</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm"><div class="card-body">
+            <h2 class="h5">Members</h2>
+            <ul class="list-unstyled mb-0">
+                {% for item in members %}
+                    <li class="d-flex justify-content-between align-items-center py-1">
+                        <span>
+                            <a href="{{ item.user.get_absolute_url }}">{{ item.user.username }}</a>
+                            {% if item.is_owner %}<span class="badge text-bg-warning">Owner</span>{% endif %}
+                        </span>
+                        {% if is_manager and not item.is_owner %}
+                            <form method="post" action="{% url 'clubs:membership-remove' item.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-link text-danger p-0">Remove</button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div></div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-secondary">
+    <strong>This is a private club.</strong>
+    Meetings, polls and members are visible only to members.
+    {% if not user.is_authenticated %}Log in and request to join to see them.{% else %}Send a request to join above.{% endif %}
+</div>
+{% endif %}
+{% endblock %}

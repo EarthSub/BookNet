@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load catalog_tags %}
+{% load catalog_tags club_tags %}
 
 {% block content %}
 <section class="hero rounded-4 p-4 p-md-5 mb-5">
@@ -43,6 +43,7 @@
             <span class="feature-icon">&#128101;</span>
             <h5 class="card-title">Meet</h5>
             <p class="card-text text-muted">Create or join reading clubs and vote for your next book.</p>
+            <a href="{% url 'clubs:club-list' %}">Browse clubs</a>
         </div></div>
     </div>
 </section>
@@ -53,6 +54,14 @@
         <a href="{% url 'catalog:book-list' %}">View all</a>
     </div>
     {% latest_books 4 %}
+</section>
+
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Popular reading clubs</h2>
+        <a href="{% url 'clubs:club-list' %}">View all</a>
+    </div>
+    {% latest_clubs 3 %}
 </section>
 
 <p class="text-center text-muted">{{ member_count }} reader{{ member_count|pluralize }} {{ member_count|pluralize:"has,have" }} joined BookNet so far.</p>

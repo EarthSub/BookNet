@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h2 mb-0">Reading clubs</h1>
+    {% if perms.clubs.add_club %}
+        <a class="btn btn-primary" href="{% url 'clubs:club-create' %}">Create a club</a>
+    {% endif %}
+</div>
+
+<form method="get" class="card shadow-sm mb-4" novalidate>
+    <div class="card-body">
+        {% if filter_form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">
+                {% for error in filter_form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+            </div>
+        {% endif %}
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small mb-1" for="{{ filter_form.q.id_for_label }}">{{ filter_form.q.label }}</label>
+                {{ filter_form.q }}
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <label class="form-label small mb-1" for="{{ filter_form.visibility.id_for_label }}">{{ filter_form.visibility.label }}</label>
+                {{ filter_form.visibility }}
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <label class="form-label small mb-1" for="{{ filter_form.sort.id_for_label }}">{{ filter_form.sort.label }}</label>
+                {{ filter_form.sort }}
+            </div>
+            {% if user.is_authenticated %}
+                <div class="col-md-2">
+                    <div class="form-check">
+                        {{ filter_form.mine }}
+                        <label class="form-check-label" for="{{ filter_form.mine.id_for_label }}">{{ filter_form.mine.label }}</label>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary">Apply</button>
+            {% if filters_active %}
+                <a class="btn btn-outline-secondary" href="{% url 'clubs:club-list' %}">Clear filters</a>
+            {% endif %}
+        </div>
+    </div>
+</form>
+
+<p class="text-muted">{{ paginator.count|default:0 }} club{{ paginator.count|pluralize }} found.</p>
+
+{% if clubs %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for club in clubs %}
+            <div class="col">{% include 'partials/_club_card.html' with club=club %}</div>
+        {% endfor %}
+    </div>
+    {% include 'partials/_pagination.html' %}
+{% else %}
+    <div class="alert alert-info">No clubs match your search.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% load club_tags %}
+<div class="card h-100 shadow-sm club-card">
+    <div class="card-body d-flex flex-column">
+        <div class="d-flex align-items-start gap-3 mb-2">
+            {% if club.cover %}
+                <img src="{{ club.cover.url }}" alt="Cover of {{ club.name }}" class="club-avatar">
+            {% else %}
+                <div class="club-avatar club-avatar-placeholder" aria-hidden="true">{{ club.name|initial_letter }}</div>
+            {% endif %}
+            <div>
+                <h2 class="h5 mb-1"><a class="text-decoration-none" href="{{ club.get_absolute_url }}">{{ club.name }}</a></h2>
+                <span class="badge {% if club.is_private %}text-bg-secondary{% else %}text-bg-success{% endif %}">
+                    {% if club.is_private %}Private{% else %}Public{% endif %}
+                </span>
+            </div>
+        </div>
+        <p class="small text-muted flex-grow-1">{{ club.description|default:"No description yet."|truncatewords:25 }}</p>
+        <p class="small mb-0">
+            <strong>{{ club.member_count }}</strong> member{{ club.member_count|pluralize }}
+            &middot; led by <a href="{{ club.owner.get_absolute_url }}">{{ club.owner.username }}</a>
+        </p>
+    </div>
+</div>

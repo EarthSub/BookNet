@@ -23,6 +23,9 @@
                 <li class="nav-item">
                     <a class="nav-link {% nav_active 'catalog:genre-list' 'catalog:genre-create' 'catalog:genre-update' 'catalog:genre-delete' %}" href="{% url 'catalog:genre-list' %}">Genres</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link {% nav_active 'clubs:club-list' 'clubs:club-detail' 'clubs:club-create' 'clubs:club-update' 'clubs:club-delete' 'clubs:meeting-list' 'clubs:meeting-detail' 'clubs:meeting-create' 'clubs:meeting-update' 'clubs:meeting-delete' 'clubs:poll-detail' 'clubs:poll-create' 'clubs:poll-delete' %}" href="{% url 'clubs:club-list' %}">Clubs</a>
+                </li>
             </ul>
             <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
                 {% if user.is_authenticated %}
@@ -33,6 +36,7 @@
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="{% url 'accounts:profile-me' %}">My profile</a></li>
+                            <li><a class="dropdown-item" href="{% url 'clubs:club-list' %}?mine=on">My clubs</a></li>
                             <li><a class="dropdown-item" href="{% url 'accounts:profile-edit' %}">Edit profile</a></li>
                             <li><a class="dropdown-item" href="{% url 'accounts:password-change' %}">Change password</a></li>
                             {% if user.is_staff %}

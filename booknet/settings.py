@@ -33,6 +33,7 @@ PROJECT_APPS = [
     'core',
     'accounts',
     'catalog',
+    'clubs',
 ]
 
 INSTALLED_APPS = [

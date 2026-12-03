@@ -12,6 +12,7 @@
                     <li class="list-inline-item"><a class="link-light" href="{% url 'catalog:book-list' %}">Books</a></li>
                     <li class="list-inline-item"><a class="link-light" href="{% url 'catalog:author-list' %}">Authors</a></li>
                     <li class="list-inline-item"><a class="link-light" href="{% url 'catalog:genre-list' %}">Genres</a></li>
+                    <li class="list-inline-item"><a class="link-light" href="{% url 'clubs:club-list' %}">Clubs</a></li>
                     {% if user.is_authenticated %}
                         <li class="list-inline-item"><a class="link-light" href="{% url 'accounts:profile-me' %}">My profile</a></li>
                     {% else %}
