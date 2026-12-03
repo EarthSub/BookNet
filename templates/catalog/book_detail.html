@@ -7,7 +7,7 @@
         {% if book.cover %}
             <img src="{{ book.cover.url }}" alt="Cover of {{ book.title }}" class="img-fluid rounded-3 shadow-sm w-100">
         {% else %}
-            <div class="book-cover book-cover-placeholder rounded-3 shadow-sm" aria-hidden="true">&#128216;</div>
+            <div class="book-cover book-cover-placeholder rounded-3 shadow-sm" aria-hidden="true"><span class="cover-icon">&#128216;</span></div>
         {% endif %}
     </div>
     <div class="col-md-8 col-lg-9">
@@ -68,7 +68,7 @@
 {% if related_books %}
 <section class="mt-5">
     <h2 class="h4 mb-3">More by the same authors</h2>
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4">
         {% for related in related_books %}
             <div class="col">{% include 'partials/_book_card.html' with book=related %}</div>
         {% endfor %}

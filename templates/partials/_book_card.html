@@ -4,7 +4,7 @@
         {% if book.cover %}
             <img src="{{ book.cover.url }}" alt="Cover of {{ book.title }}" class="book-cover">
         {% else %}
-            <div class="book-cover book-cover-placeholder" aria-hidden="true">&#128216;</div>
+            <div class="book-cover book-cover-placeholder" aria-hidden="true"><span class="cover-icon">&#128216;</span></div>
         {% endif %}
     </a>
     <div class="card-body d-flex flex-column">

@@ -1,5 +1,5 @@
 {% if books %}
-<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+<div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4">
     {% for book in books %}
         <div class="col">{% include 'partials/_book_card.html' with book=book %}</div>
     {% endfor %}
