@@ -9,6 +9,9 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('catalog/', include('catalog.urls')),
     path('clubs/', include('clubs.urls')),
+    path('reviews/', include('reviews.urls')),
+    path('library/', include('library.urls')),
+    path('contact/', include('contact.urls')),
     path('', include('core.urls')),
 ]
 

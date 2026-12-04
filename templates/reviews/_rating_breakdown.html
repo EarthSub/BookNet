@@ -1,0 +1,12 @@
+{% load review_tags %}
+<div class="rating-breakdown" aria-label="Rating breakdown">
+    {% for stars, count in rating_breakdown.items %}
+        <div class="d-flex align-items-center gap-2 small">
+            <span class="text-nowrap" style="width: 2.5rem;">{{ stars }} star{{ stars|pluralize }}</span>
+            <div class="progress flex-grow-1" role="progressbar" aria-label="{{ stars }} star reviews" aria-valuenow="{{ count|percent_of_reviews:total }}" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar" style="width: {{ count|percent_of_reviews:total }}%"></div>
+            </div>
+            <span class="text-muted text-end" style="width: 2rem;">{{ count }}</span>
+        </div>
+    {% endfor %}
+</div>

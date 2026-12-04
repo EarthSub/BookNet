@@ -1,0 +1,15 @@
+{% load catalog_tags %}
+<div class="card shadow-sm mt-4"><div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Reviews ({{ total }})</h2>
+    </div>
+    {% for review in reviews %}
+        <div class="mb-3">
+            <a class="fw-semibold" href="{{ review.book.get_absolute_url }}">{{ review.book.title }}</a>
+            {% star_rating review.rating %}
+            <p class="mb-0 small text-muted">{{ review.text|truncatechars:140 }}</p>
+        </div>
+    {% empty %}
+        <p class="text-muted mb-0">No reviews yet.</p>
+    {% endfor %}
+</div></div>

@@ -1,0 +1,12 @@
+{% load library_tags %}
+{% if user.is_authenticated %}
+    <div class="library-box d-flex flex-wrap align-items-center gap-2 mb-3">
+        {% if entry %}
+            <span class="badge {{ entry.status|status_badge }}">{{ entry.get_status_display }}</span>
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'library:entry-update' entry.pk %}">Change</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'library:my-library' %}">My library</a>
+        {% elif perms.library.add_readinglistentry %}
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'library:entry-create' book.pk %}">+ Add to my library</a>
+        {% endif %}
+    </div>
+{% endif %}

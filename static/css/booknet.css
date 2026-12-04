@@ -287,3 +287,31 @@ h1, h2, h3, h4, h5, h6,
 
 .poll-bar { height: .7rem; background-color: #eadfcb; }
 .poll-bar .progress-bar { background-color: var(--booknet-primary); }
+
+.avatar-review {
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    font-size: .9rem;
+}
+
+.nav-pills {
+    --bs-nav-pills-link-active-bg: var(--booknet-primary);
+}
+
+.nav-pills .nav-link {
+    color: var(--booknet-primary);
+}
+
+.nav-pills .nav-link.active {
+    color: #fff;
+}
+
+.progress {
+    --bs-progress-bg: var(--booknet-line);
+    --bs-progress-bar-bg: var(--booknet-accent);
+    height: .6rem;
+}

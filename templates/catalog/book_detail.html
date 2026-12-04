@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load catalog_tags humanize %}
+{% load catalog_tags humanize review_tags library_tags %}
 
 {% block content %}
 <div class="row g-4">
@@ -29,11 +29,12 @@
             {% if book.has_ratings %}
                 {% star_rating book.average_rating %}
                 <strong>{{ book.average_rating|floatformat:1 }}</strong>
-                <span class="text-muted">({{ book.ratings_count }} rating{{ book.ratings_count|pluralize }})</span>
+                <a class="text-muted text-decoration-none" href="#reviews">({{ book.ratings_count }} rating{{ book.ratings_count|pluralize }})</a>
             {% else %}
                 <span class="text-muted">No ratings yet</span>
             {% endif %}
         </p>
+        {% library_box book %}
         <dl class="row">
             <dt class="col-sm-4 col-lg-3">Published</dt>
             <dd class="col-sm-8 col-lg-9">{{ book.publication_year|default:"-" }}</dd>
@@ -64,6 +65,8 @@
         </div>
     </div>
 </div>
+
+{% book_reviews book %}
 
 {% if related_books %}
 <section class="mt-5">

@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load core_tags %}
+{% load core_tags review_tags %}
 
 {% block content %}
 <div class="row g-4">
@@ -39,6 +39,7 @@
                 <dd class="col-sm-8">{{ profile_user.date_joined|date:"F j, Y" }} ({{ profile_user.date_joined|timesince }} ago)</dd>
             </dl>
         </div></div>
+        {% user_reviews profile_user %}
     </div>
 </div>
 {% endblock %}

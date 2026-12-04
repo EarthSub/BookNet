@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<p class="mb-3">
+    <a href="{{ book.get_absolute_url }}" class="fw-semibold">{{ book.title }}</a>
+    {% if book.author_names %}by {{ book.author_names }}{% endif %}
+</p>
+{% if object.pk %}
+    {% include 'partials/_form_page.html' with heading='Update reading status' submit_label='Save changes' %}
+{% else %}
+    {% include 'partials/_form_page.html' with heading='Add to my library' submit_label='Add to library' %}
+{% endif %}
+{% endblock %}

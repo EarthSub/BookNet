@@ -1,0 +1,30 @@
+{% load library_tags %}
+<div class="card shadow-sm h-100">
+    <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <h2 class="h6 mb-0"><a class="text-decoration-none" href="{{ entry.book.get_absolute_url }}">{{ entry.book.title }}</a></h2>
+            <span class="badge {{ entry.status|status_badge }}">{{ entry.get_status_display }}</span>
+        </div>
+        <p class="small text-muted mb-2">
+            {% for author in entry.book.authors.all %}{{ author.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        </p>
+        {% if entry.finished_on %}<p class="small mb-1">Finished on {{ entry.finished_on|date:"F j, Y" }}</p>{% endif %}
+        {% if entry.note %}<p class="small fst-italic mb-2">{{ entry.note }}</p>{% endif %}
+        <div class="mt-auto d-flex flex-wrap gap-1">
+            {% if entry.status != 'reading' %}
+                <form method="post" action="{% url 'library:entry-status' entry.pk 'reading' %}">
+                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="btn btn-sm btn-outline-primary" type="submit">Start reading</button>
+                </form>
+            {% endif %}
+            {% if entry.status != 'read' %}
+                <form method="post" action="{% url 'library:entry-status' entry.pk 'read' %}">
+                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="btn btn-sm btn-outline-success" type="submit">Mark as read</button>
+                </form>
+            {% endif %}
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'library:entry-update' entry.pk %}">Edit</a>
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'library:entry-delete' entry.pk %}">Remove</a>
+        </div>
+    </div>
+</div>

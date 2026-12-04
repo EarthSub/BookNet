@@ -11,7 +11,6 @@ MEMBER_PERMISSIONS = [
     'catalog.add_author',
     'reviews.add_review',
     'library.add_readinglistentry',
-    'library.add_readingchallenge',
     'clubs.add_club',
     'clubs.add_meeting',
     'clubs.add_bookpoll',

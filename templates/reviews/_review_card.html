@@ -1,0 +1,41 @@
+{% load catalog_tags core_tags %}
+<article class="card shadow-sm mb-3" id="review-{{ review.pk }}">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <div class="d-flex align-items-center gap-2">
+                {% if review.author.profile.avatar %}
+                    <img src="{{ review.author.profile.avatar.url }}" alt="Avatar of {{ review.author.username }}" class="avatar-review" width="40" height="40">
+                {% else %}
+                    <span class="avatar-initials avatar-review">{{ review.author.display_name|initials }}</span>
+                {% endif %}
+                <div>
+                    <a class="fw-semibold text-decoration-none" href="{{ review.author.get_absolute_url }}">{{ review.author.display_name }}</a>
+                    <div class="small text-muted">
+                        {{ review.created_at|date:"F j, Y" }}{% if review.was_edited %} (edited){% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="text-end">
+                {% star_rating review.rating %}
+                <span class="fw-semibold">{{ review.rating }}/5</span>
+            </div>
+        </div>
+        {% if show_book %}
+            <p class="small mb-1">on <a href="{{ review.book.get_absolute_url }}">{{ review.book.title }}</a></p>
+        {% endif %}
+        {% if review.title %}<h3 class="h6 mb-2">{{ review.title }}</h3>{% endif %}
+        <div>{{ review.text|linebreaks }}</div>
+        {% if user.is_authenticated %}
+            {% if review.author_id == user.pk or perms.reviews.change_review or perms.reviews.delete_review %}
+                <div class="d-flex gap-2 mt-2">
+                    {% if review.author_id == user.pk or perms.reviews.change_review %}
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'reviews:review-update' review.pk %}">Edit</a>
+                    {% endif %}
+                    {% if review.author_id == user.pk or perms.reviews.delete_review %}
+                        <a class="btn btn-sm btn-outline-danger" href="{% url 'reviews:review-delete' review.pk %}">Delete</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</article>

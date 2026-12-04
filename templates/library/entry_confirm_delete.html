@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% url 'library:my-library' as cancel_url %}
+{% include 'partials/_confirm_delete.html' with heading='Remove this book from your library?' warning='The book stays in the catalog. Only your reading status and note are removed.' %}
+{% endblock %}

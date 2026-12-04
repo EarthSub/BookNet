@@ -34,6 +34,9 @@ PROJECT_APPS = [
     'accounts',
     'catalog',
     'clubs',
+    'reviews',
+    'library',
+    'contact',
 ]
 
 INSTALLED_APPS = [
@@ -150,6 +153,7 @@ MAILERS = {
     },
 }
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='BookNet <no-reply@booknet.local>')
+CONTACT_RECIPIENT = env('CONTACT_RECIPIENT', default='contact@booknet.local')
 
 
 # Security (strict defaults whenever DEBUG is off)

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% url 'catalog:book-detail' object.book_id as cancel_url %}
+{% include 'partials/_confirm_delete.html' with heading='Delete this review?' warning='The review will be removed and the book rating will be recalculated. This cannot be undone.' %}
+{% endblock %}
