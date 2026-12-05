@@ -37,6 +37,7 @@ PROJECT_APPS = [
     'reviews',
     'library',
     'contact',
+    'api',
 ]
 
 INSTALLED_APPS = [
@@ -47,6 +48,10 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.humanize',
     'django.contrib.staticfiles',
+    'rest_framework',
+    'rest_framework.authtoken',
+    'django_filters',
+    'drf_spectacular',
 ] + PROJECT_APPS
 
 MIDDLEWARE = [
@@ -175,3 +180,40 @@ if env.bool('USE_PROXY_SSL_HEADER', default=False):
 
 # Upload limits (see also core.validators)
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.TokenAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticatedOrReadOnly'],
+    'DEFAULT_PAGINATION_CLASS': 'api.pagination.StandardPagination',
+    'DEFAULT_FILTER_BACKENDS': [
+        'django_filters.rest_framework.DjangoFilterBackend',
+        'rest_framework.filters.SearchFilter',
+        'rest_framework.filters.OrderingFilter',
+    ],
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': env('API_THROTTLE_ANON', default='60/min'),
+        'user': env('API_THROTTLE_USER', default='240/min'),
+        'auth': env('API_THROTTLE_AUTH', default='10/min'),
+        'review_write': env('API_THROTTLE_REVIEW_WRITE', default='30/hour'),
+        'reading_list_write': env('API_THROTTLE_READING_LIST_WRITE', default='120/hour'),
+    },
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'] + (
+        ['rest_framework.renderers.BrowsableAPIRenderer'] if DEBUG else []
+    ),
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'BookNet API',
+    'DESCRIPTION': 'REST API of the BookNet social reading platform: books, reviews, reading clubs and reading lists.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
+}
