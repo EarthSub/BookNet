@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest import mock
 
 from django.contrib.auth.models import Group
 from django.core import mail
@@ -12,6 +13,7 @@ from accounts.models import AppUser
 from contact.admin import ContactMessageAdmin
 from contact.forms import MAX_MESSAGES_PER_HOUR, ContactForm
 from contact.models import ContactMessage
+from notifications.models import TaskLog
 
 PASSWORD = 'Str0ng-Passw0rd!'
 VALID = {
@@ -130,7 +132,8 @@ class ContactViewTests(TestCase):
         self.assertEqual(response.context['form'].initial['email'], 'ann@example.com')
 
     def test_anonymous_message_is_stored_and_emailed(self):
-        response = self.client.post(self.url, VALID, follow=True)
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(self.url, VALID, follow=True)
         self.assertRedirects(response, reverse('contact:thanks'))
         message = ContactMessage.objects.get()
         self.assertIsNone(message.user)
@@ -159,11 +162,14 @@ class ContactViewTests(TestCase):
         self.assertEqual(ContactMessage.objects.count(), 0)
 
     def test_message_is_kept_even_if_email_fails(self):
-        with self.settings(MAILERS={'default': {'BACKEND': 'missing.module.Backend'}}):
-            with self.assertLogs('contact.views', level='ERROR'):
+        with mock.patch('notifications.tasks.EmailMessage.send', side_effect=OSError('smtp down')):
+            with self.captureOnCommitCallbacks(execute=True):
                 response = self.client.post(self.url, VALID)
         self.assertRedirects(response, reverse('contact:thanks'))
         self.assertEqual(ContactMessage.objects.count(), 1)
+        log = TaskLog.objects.get(name='notifications.send_contact_email')
+        self.assertEqual(log.status, TaskLog.Status.FAILURE)
+        self.assertIn('smtp down', log.error)
 
     def test_thanks_page(self):
         self.assertContains(self.client.get(reverse('contact:thanks')), 'Thank you')

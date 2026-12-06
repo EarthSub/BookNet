@@ -10,6 +10,8 @@ defaults (DEBUG on, SQLite) when no variables are provided.
 from pathlib import Path
 
 import environ
+from celery.schedules import crontab
+from django.utils.csp import CSP
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -37,6 +39,7 @@ PROJECT_APPS = [
     'reviews',
     'library',
     'contact',
+    'notifications',
     'api',
 ]
 
@@ -62,6 +65,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'django.middleware.csp.ContentSecurityPolicyMiddleware',
+    'core.middleware.SecurityHeadersMiddleware',
 ]
 
 if not DEBUG:
@@ -205,9 +210,7 @@ REST_FRAMEWORK = {
         'reading_list_write': env('API_THROTTLE_READING_LIST_WRITE', default='120/hour'),
     },
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
-    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'] + (
-        ['rest_framework.renderers.BrowsableAPIRenderer'] if DEBUG else []
-    ),
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
 }
 
 SPECTACULAR_SETTINGS = {
@@ -217,3 +220,63 @@ SPECTACULAR_SETTINGS = {
     'SERVE_INCLUDE_SCHEMA': False,
     'COMPONENT_SPLIT_REQUEST': True,
 }
+
+SITE_URL = env('SITE_URL', default='http://localhost:8000').rstrip('/')
+TRUSTED_PROXY = env.bool('TRUSTED_PROXY', default=False)
+
+REDIS_URL = env('REDIS_URL', default='')
+if REDIS_URL:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': REDIS_URL,
+            'KEY_PREFIX': 'booknet',
+        },
+    }
+else:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            'LOCATION': 'booknet-default',
+        },
+    }
+
+SECURE_CSP = {
+    'default-src': [CSP.SELF],
+    'script-src': [CSP.SELF],
+    'style-src': [CSP.SELF],
+    'style-src-attr': [CSP.UNSAFE_INLINE],
+    'img-src': [CSP.SELF, 'data:', 'https://res.cloudinary.com'],
+    'font-src': [CSP.SELF],
+    'connect-src': [CSP.SELF],
+    'object-src': [CSP.NONE],
+    'base-uri': [CSP.SELF],
+    'form-action': [CSP.SELF],
+    'frame-ancestors': [CSP.NONE],
+}
+
+CELERY_BROKER_URL = env('CELERY_BROKER_URL', default='')
+CELERY_TASK_ALWAYS_EAGER = env.bool('CELERY_TASK_ALWAYS_EAGER', default=not CELERY_BROKER_URL)
+CELERY_TASK_EAGER_PROPAGATES = False
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_TASK_TIME_LIMIT = 120
+CELERY_BEAT_SCHEDULE = {
+    'meeting-reminders': {
+        'task': 'notifications.send_meeting_reminders',
+        'schedule': crontab(minute=0),
+    },
+    'weekly-digest': {
+        'task': 'notifications.send_weekly_digest',
+        'schedule': crontab(hour=8, minute=0, day_of_week='mon'),
+    },
+    'purge-task-logs': {
+        'task': 'notifications.purge_old_task_logs',
+        'schedule': crontab(hour=3, minute=30),
+    },
+}
+
+if _EMAIL_BACKEND.endswith('console.EmailBackend'):
+    SILENCED_SYSTEM_CHECKS = ['mail.E001']

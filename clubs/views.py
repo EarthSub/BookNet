@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
@@ -18,6 +19,7 @@ from clubs.mixins import (
 )
 from clubs.models import BookPoll, Club, Meeting, Membership, Vote
 from core.mixins import ConfirmDeleteMixin, OwnerRequiredMixin, PageTitleMixin
+from notifications.tasks import notify_poll_created
 
 
 class ClubListView(PageTitleMixin, ListView):
@@ -338,6 +340,12 @@ class PollCreateView(ClubFromUrlMixin, ClubManagerMixin, PageTitleMixin, Success
         kwargs['club'] = self.get_club()
         kwargs['user'] = self.request.user
         return kwargs
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        poll_id = self.object.pk
+        transaction.on_commit(lambda: notify_poll_created.delay(poll_id))
+        return response
 
 
 class PollVoteView(LoginRequiredMixin, PageTitleMixin, FormView):

@@ -1,6 +1,7 @@
 from django import template
 
 from clubs.models import Club
+from core.cache import cached_list
 
 register = template.Library()
 
@@ -25,5 +26,8 @@ def initial_letter(value):
 
 @register.inclusion_tag('clubs/_latest_clubs.html')
 def latest_clubs(count=3):
-    clubs = Club.objects.with_member_count().select_related('owner').filter(is_private=False).order_by('-created_at')[:count]
+    clubs = cached_list(
+        f'latest-clubs:{count}',
+        lambda: Club.objects.with_member_count().select_related('owner').filter(is_private=False).order_by('-created_at')[:count],
+    )
     return {'clubs': clubs}

@@ -2,6 +2,7 @@ from django import template
 from django.utils.html import format_html
 
 from catalog.models import Book
+from core.cache import cached_list
 
 register = template.Library()
 
@@ -41,4 +42,5 @@ def star_rating(value, max_stars=5):
 
 @register.inclusion_tag('catalog/_latest_books.html')
 def latest_books(count=4):
-    return {'books': Book.objects.with_related().order_by('-created_at')[:count]}
+    books = cached_list(f'latest-books:{count}', lambda: Book.objects.with_related().order_by('-created_at')[:count])
+    return {'books': books}

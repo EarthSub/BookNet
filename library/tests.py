@@ -184,7 +184,7 @@ class MyLibraryViewTests(TestCase):
             make_entry(self.reader, make_book(f'Extra {index}'))
         self.client.login(username='reader', password=PASSWORD)
         self.client.get(self.url)
-        with self.assertNumQueries(6):
+        with self.assertNumQueries(7):
             self.client.get(self.url)
 
 

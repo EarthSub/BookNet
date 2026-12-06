@@ -3,6 +3,7 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView, PasswordChangeView
 from django.contrib.messages.views import SuccessMessageMixin
+from django.db import transaction
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
@@ -11,6 +12,8 @@ from django.views.generic import CreateView, DeleteView, DetailView, RedirectVie
 from accounts.forms import DeleteAccountForm, LoginForm, ProfileForm, RegisterForm, StyledPasswordChangeForm
 from accounts.models import AppUser
 from core.mixins import PageTitleMixin
+from core.security import LoginAttemptLimiter
+from notifications.tasks import send_welcome_email
 
 
 class RegisterView(PageTitleMixin, CreateView):
@@ -27,6 +30,8 @@ class RegisterView(PageTitleMixin, CreateView):
     def form_valid(self, form):
         response = super().form_valid(form)
         login(self.request, self.object)
+        user_id = self.object.pk
+        transaction.on_commit(lambda: send_welcome_email.delay(user_id))
         messages.success(self.request, f'Welcome to BookNet, {self.object.username}!')
         return response
 
@@ -39,6 +44,24 @@ class UserLoginView(PageTitleMixin, LoginView):
     template_name = 'accounts/login.html'
     redirect_authenticated_user = True
     page_title = 'Log in'
+
+    def post(self, request, *args, **kwargs):
+        self.limiter = LoginAttemptLimiter(request, request.POST.get('username', ''))
+        if self.limiter.is_blocked():
+            form = self.get_form_class()(request=request)
+            form.cleaned_data = {}
+            form.add_error(None, 'Too many failed login attempts. Please wait a few minutes and try again.')
+            context = self.get_context_data(form=form)
+            return self.render_to_response(context, status=429)
+        return super().post(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        self.limiter.reset()
+        return super().form_valid(form)
+
+    def form_invalid(self, form):
+        self.limiter.record_failure()
+        return super().form_invalid(form)
 
 
 class ProfileDetailView(LoginRequiredMixin, PageTitleMixin, DetailView):

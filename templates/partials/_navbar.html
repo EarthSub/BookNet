@@ -1,4 +1,4 @@
-{% load core_tags %}
+{% load core_tags notification_tags %}
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
     <div class="container">
         <a class="navbar-brand fw-bold" href="{% url 'core:home' %}">&#128214; BookNet</a>
@@ -35,6 +35,7 @@
             </ul>
             <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
                 {% if user.is_authenticated %}
+                    <li class="nav-item">{% notification_bell %}</li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <span class="avatar-initials">{{ user.display_name|initials }}</span>
@@ -42,6 +43,7 @@
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="{% url 'accounts:profile-me' %}">My profile</a></li>
+                            <li><a class="dropdown-item" href="{% url 'notifications:notification-list' %}">Notifications</a></li>
                             <li><a class="dropdown-item" href="{% url 'library:my-library' %}">My library</a></li>
                             <li><a class="dropdown-item" href="{% url 'reviews:my-reviews' %}">My reviews</a></li>
                             <li><a class="dropdown-item" href="{% url 'clubs:club-list' %}?mine=on">My clubs</a></li>

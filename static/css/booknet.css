@@ -315,3 +315,14 @@ h1, h2, h3, h4, h5, h6,
     --bs-progress-bar-bg: var(--booknet-accent);
     height: .6rem;
 }
+
+.notification-count {
+    position: absolute;
+    top: .1rem;
+    right: -.2rem;
+    font-size: .65rem;
+}
+
+.notification-unread {
+    border-left: 4px solid var(--booknet-accent);
+}

@@ -1,0 +1,6 @@
+<a class="nav-link position-relative" href="{% url 'notifications:notification-list' %}" aria-label="Notifications{% if unread_count %}, {{ unread_count }} unread{% endif %}">
+    &#128276;
+    {% if unread_count %}
+        <span class="badge rounded-pill text-bg-danger notification-count">{{ unread_count }}</span>
+    {% endif %}
+</a>
