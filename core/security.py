@@ -38,3 +38,22 @@ class LoginAttemptLimiter:
 
     def reset(self):
         cache.delete(self.account_key)
+
+
+class ActionRateLimiter:
+
+    def __init__(self, request, scope, limit, window=WINDOW_SECONDS):
+        self.key = f'rate:{scope}:{client_ip(request)}'
+        self.limit = limit
+        self.window = window
+
+    def is_blocked(self):
+        return cache.get(self.key, 0) >= self.limit
+
+    def hit(self):
+        if cache.add(self.key, 1, self.window):
+            return
+        try:
+            cache.incr(self.key)
+        except ValueError:
+            cache.set(self.key, 1, self.window)

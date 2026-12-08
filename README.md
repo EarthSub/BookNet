@@ -8,7 +8,7 @@ BookNet is a social reading platform. Readers discover books, write reviews, kee
 
 ## Features
 
-- **Accounts:** registration, login, profile with avatar, password change, account deletion, three roles (Members, Moderators, Librarians) managed with Django groups and permissions.
+- **Accounts:** registration, login, profile with avatar, password change, password reset by email (one-hour link), account deletion, three roles (Members, Moderators, Librarians) managed with Django groups and permissions.
 - **Catalog:** books, authors and genres with search, filters, sorting, pagination and cover uploads.
 - **Reviews:** public to read, login required to write. One review per user and book. The average rating of a book updates automatically.
 - **Library:** a personal reading list with the statuses "Want to read", "Currently reading" and "Read".

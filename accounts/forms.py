@@ -1,5 +1,11 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, UserCreationForm
+from django.contrib.auth.forms import (
+    AuthenticationForm,
+    PasswordChangeForm,
+    PasswordResetForm,
+    SetPasswordForm,
+    UserCreationForm,
+)
 
 from accounts.models import AppUser, Profile
 from core.forms import BootstrapFormMixin
@@ -137,6 +143,26 @@ class StyledPasswordChangeForm(BootstrapFormMixin, PasswordChangeForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['old_password'].widget.attrs['placeholder'] = 'Current password'
+        self.fields['new_password1'].widget.attrs['placeholder'] = 'New password'
+        self.fields['new_password2'].widget.attrs['placeholder'] = 'Repeat the new password'
+
+
+class StyledPasswordResetForm(BootstrapFormMixin, PasswordResetForm):
+    email = forms.EmailField(
+        label='Email address',
+        max_length=254,
+        widget=forms.EmailInput(attrs={'placeholder': 'name@example.com', 'autocomplete': 'email'}),
+        help_text='Enter the email address you registered with. If it matches an account, we will send a reset link.',
+        error_messages={
+            'required': 'Please enter your email address.',
+            'invalid': 'Enter a valid email address, for example name@example.com.',
+        },
+    )
+
+
+class StyledSetPasswordForm(BootstrapFormMixin, SetPasswordForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self.fields['new_password1'].widget.attrs['placeholder'] = 'New password'
         self.fields['new_password2'].widget.attrs['placeholder'] = 'Repeat the new password'
 

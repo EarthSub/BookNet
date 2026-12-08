@@ -101,6 +101,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'accounts.AppUser'
 
 LOGIN_URL = 'accounts:login'
+PASSWORD_RESET_TIMEOUT = 60 * 60
 LOGIN_REDIRECT_URL = 'core:home'
 LOGOUT_REDIRECT_URL = 'core:home'
 
@@ -149,12 +150,14 @@ if CLOUDINARY_URL:
 _EMAIL_BACKEND = env('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
 _MAILER_OPTIONS = {}
 if _EMAIL_BACKEND.endswith('smtp.EmailBackend'):
+    _EMAIL_USE_SSL = env.bool('EMAIL_USE_SSL', default=False)
     _MAILER_OPTIONS = {
         'host': env('EMAIL_HOST', default='localhost'),
         'port': env.int('EMAIL_PORT', default=587),
         'username': env('EMAIL_HOST_USER', default=''),
         'password': env('EMAIL_HOST_PASSWORD', default=''),
-        'use_tls': env.bool('EMAIL_USE_TLS', default=True),
+        'use_tls': env.bool('EMAIL_USE_TLS', default=True) and not _EMAIL_USE_SSL,
+        'use_ssl': _EMAIL_USE_SSL,
     }
 MAILERS = {
     'default': {

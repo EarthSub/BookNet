@@ -11,7 +11,8 @@
                 <input type="hidden" name="next" value="{{ next }}">
                 <button type="submit" class="btn btn-primary w-100">Log in</button>
             </form>
-            <p class="small text-center text-muted mt-3 mb-0">New to BookNet? <a href="{% url 'accounts:register' %}">Create an account</a>.</p>
+            <p class="small text-center mt-3 mb-1"><a href="{% url 'accounts:password-reset' %}">Forgot your password?</a></p>
+            <p class="small text-center text-muted mb-0">New to BookNet? <a href="{% url 'accounts:register' %}">Create an account</a>.</p>
         </div></div>
     </div>
 </div>
